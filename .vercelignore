@@ -10,3 +10,9 @@
 /storage/framework/views/*
 /tests
 /.phpunit.cache
+/docs
+/skills
+/graphify-out
+/CLAUDE.md
+/.editorconfig
+/.npmrc
