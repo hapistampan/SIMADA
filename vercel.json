@@ -3,7 +3,7 @@
   "framework": null,
   "installCommand": "dnf install -y php8.3-cli php8.3-mbstring php8.3-xml php8.3-zip unzip composer || dnf install -y php-cli php-mbstring php-xml php-zip unzip composer || true",
   "buildCommand": "command -v composer >/dev/null 2>&1 || curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer; composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --ignore-platform-reqs",
-  "outputDirectory": ".",
+  "outputDirectory": "public",
   "functions": {
     "api/index.php": {
       "runtime": "vercel-php@0.7.4"
@@ -12,27 +12,31 @@
   "routes": [
     {
       "src": "/css/(.*)",
-      "dest": "/public/css/$1"
+      "dest": "/css/$1"
     },
     {
       "src": "/js/(.*)",
-      "dest": "/public/js/$1"
+      "dest": "/js/$1"
     },
     {
       "src": "/images/(.*)",
-      "dest": "/public/images/$1"
+      "dest": "/images/$1"
+    },
+    {
+      "src": "/documents/(.*)",
+      "dest": "/documents/$1"
     },
     {
       "src": "/build/(.*)",
-      "dest": "/public/build/$1"
+      "dest": "/build/$1"
     },
     {
       "src": "/favicon.ico",
-      "dest": "/public/favicon.ico"
+      "dest": "/favicon.ico"
     },
     {
       "src": "/robots.txt",
-      "dest": "/public/robots.txt"
+      "dest": "/robots.txt"
     },
     {
       "src": "/(.*)",
