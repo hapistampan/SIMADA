@@ -120,7 +120,7 @@
                             
                             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: auto;">
                                 @if($cert->bukti_gambar)
-                                    <a href="{{ asset('storage/' . $cert->bukti_gambar) }}" target="_blank" class="btn" style="background-color: var(--surface); color: var(--primary); border: 1px solid var(--primary); display: flex; justify-content: center; align-items: center; gap: 0.5rem; border-radius: 0.5rem; padding: 0.5rem; font-weight: 600;">
+                                    <a href="{{ Storage::url($cert->bukti_gambar) }}" target="_blank" class="btn" style="background-color: var(--surface); color: var(--primary); border: 1px solid var(--primary); display: flex; justify-content: center; align-items: center; gap: 0.5rem; border-radius: 0.5rem; padding: 0.5rem; font-weight: 600;">
                                         <i class='bx bx-image-alt'></i> Bukti
                                     </a>
                                 @else

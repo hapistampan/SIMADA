@@ -156,7 +156,7 @@ class GuruController extends Controller
 
         $imagePath = null;
         if ($request->hasFile('bukti_gambar')) {
-            $imagePath = $request->file('bukti_gambar')->store('certificates_proofs', 'public');
+            $imagePath = $request->file('bukti_gambar')->store('certificates_proofs', config('filesystems.upload_disk'));
         }
 
         // Normalisasi nilai sebelum simpan
@@ -195,7 +195,7 @@ class GuruController extends Controller
     {
         $certificate = \App\Models\Certificate::where('id', $id)->where('guru_id', auth()->id())->firstOrFail();
         if ($certificate->bukti_gambar) {
-            Storage::disk('public')->delete($certificate->bukti_gambar);
+            Storage::disk(config('filesystems.upload_disk'))->delete($certificate->bukti_gambar);
         }
         $certificate->delete();
         return back()->with('success', 'Sertifikat berhasil dihapus!');

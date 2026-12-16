@@ -64,7 +64,7 @@
                     </td>
                     <td style="padding: 1rem 1.5rem;">
                         @if($absen->bukti_gambar)
-                            <a href="{{ asset('storage/' . $absen->bukti_gambar) }}" target="_blank" style="color: var(--primary); text-decoration: none; display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.875rem; font-weight: 500;">
+                            <a href="{{ Storage::url($absen->bukti_gambar) }}" target="_blank" style="color: var(--primary); text-decoration: none; display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.875rem; font-weight: 500;">
                                 <i class='bx bx-link-external'></i> Lihat Bukti
                             </a>
                             @if($absen->keterangan)

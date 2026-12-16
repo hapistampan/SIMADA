@@ -315,7 +315,7 @@
                         </td>
                         <td style="padding: 1rem 1.25rem; text-align: center;">
                             @if($cert->bukti_gambar)
-                                <a href="{{ asset('storage/' . $cert->bukti_gambar) }}" target="_blank" class="btn btn-secondary" style="font-size: 0.825rem; padding: 0.35rem 0.65rem;">
+                                <a href="{{ Storage::url($cert->bukti_gambar) }}" target="_blank" class="btn btn-secondary" style="font-size: 0.825rem; padding: 0.35rem 0.65rem;">
                                     <i class='bx bx-image-alt'></i> Lihat Bukti
                                 </a>
                             @else

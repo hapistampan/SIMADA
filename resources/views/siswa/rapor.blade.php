@@ -562,8 +562,8 @@
                     @foreach($certificates as $cert)
                     <div class="cert-card">
                         @if($cert->bukti_gambar)
-                            <a href="{{ asset('storage/' . $cert->bukti_gambar) }}" target="_blank">
-                                <img src="{{ asset('storage/' . $cert->bukti_gambar) }}" alt="Bukti Sertifikat" class="cert-image">
+                            <a href="{{ Storage::url($cert->bukti_gambar) }}" target="_blank">
+                                <img src="{{ Storage::url($cert->bukti_gambar) }}" alt="Bukti Sertifikat" class="cert-image">
                             </a>
                         @else
                             <div style="height: 120px; background: rgba(0,0,0,0.03); border-radius: 0.5rem; display: flex; align-items: center; justify-content: center; color: var(--text-muted);">

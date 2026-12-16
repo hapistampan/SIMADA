@@ -234,7 +234,7 @@ class AttendanceController extends Controller
 
         $imagePath = null;
         if ($request->hasFile('bukti_gambar')) {
-            $imagePath = $request->file('bukti_gambar')->store('attendance_proofs', 'public');
+            $imagePath = $request->file('bukti_gambar')->store('attendance_proofs', config('filesystems.upload_disk'));
         }
 
         \App\Models\Attendance::create([

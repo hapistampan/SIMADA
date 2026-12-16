@@ -72,7 +72,7 @@
                     </td>
                     <td style="padding: 1rem;">
                         @if($att->bukti_gambar)
-                            <a href="{{ asset('storage/' . $att->bukti_gambar) }}" target="_blank" style="color: var(--primary); text-decoration: none; display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.875rem; font-weight: 500;">
+                            <a href="{{ Storage::url($att->bukti_gambar) }}" target="_blank" style="color: var(--primary); text-decoration: none; display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.875rem; font-weight: 500;">
                                 <i class='bx bx-image'></i> Bukti
                             </a>
                         @endif
@@ -169,7 +169,7 @@
                         </td>
                         <td style="padding: 0.75rem;">
                             @if($att->bukti_gambar)
-                                <a href="{{ asset('storage/' . $att->bukti_gambar) }}" target="_blank" style="color: var(--primary); text-decoration: none; font-size: 1rem;" title="Lihat Bukti">
+                                <a href="{{ Storage::url($att->bukti_gambar) }}" target="_blank" style="color: var(--primary); text-decoration: none; font-size: 1rem;" title="Lihat Bukti">
                                     <i class='bx bx-image'></i>
                                 </a>
                             @endif
