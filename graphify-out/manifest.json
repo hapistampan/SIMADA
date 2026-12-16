@@ -1,0 +1,46 @@
+{
+  "project": "absen-siswa",
+  "version": "2.0.0",
+  "nodes": {
+    "models": [
+      "User",
+      "Kelas",
+      "Jurusan",
+      "Attendance",
+      "Certificate",
+      "Ekstrakurikuler",
+      "AnggotaEkskul",
+      "Criterion",
+      "Score",
+      "RankingResult",
+      "SmartRawScore",
+      "Subject",
+      "SubjectScore",
+      "Schedule",
+      "TahunAjaran",
+      "Setting"
+    ],
+    "controllers": [
+      "AdminController",
+      "GuruController",
+      "SmartController",
+      "AttendanceController",
+      "KepalaSekolahController",
+      "SiswaController",
+      "SiswaReportController",
+      "AiController",
+      "AuthController",
+      "AcademicController",
+      "ScheduleController",
+      "ProfileController"
+    ],
+    "views": {
+      "layouts": ["resources/views/layouts/app.blade.php"],
+      "admin": ["resources/views/admin/smart.blade.php", "resources/views/admin/dashboard.blade.php"],
+      "siswa": ["resources/views/siswa/dashboard.blade.php", "resources/views/siswa/attendance.blade.php"],
+      "guru": ["resources/views/guru/dashboard.blade.php", "resources/views/guru/certificates.blade.php"],
+      "components": ["resources/views/components/ai_chatbot.blade.php"]
+    }
+  }
+}
+

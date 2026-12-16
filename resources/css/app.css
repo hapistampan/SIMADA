@@ -1,0 +1,48 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+/* ── Google Fonts ───────────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap');
+
+/* ── Design Tokens ──────────────────────────────────────────────── */
+@theme {
+    /* Typography */
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-editorial: 'Playfair Display', Georgia, 'Times New Roman', serif;
+
+    /* Navy palette */
+    --color-navy-950: #060F1F;
+    --color-navy-900: #0B1F3A;
+    --color-navy-800: #132F56;
+    --color-navy-700: #1B3D6E;
+    --color-navy-600: #1E4D8C;
+
+    /* Gold palette */
+    --color-gold-900: #7A5410;
+    --color-gold-800: #A1761E;
+    --color-gold-700: #C89B3C;
+    --color-gold-600: #D4AA52;
+    --color-gold-100: #FBF6E8;
+    --color-gold-50:  #FDFAF2;
+
+    /* Neutral / Ivory */
+    --color-ivory-100: #FAF8F3;
+    --color-ivory-200: #F3EFE6;
+    --color-ivory-300: #E5E0D5;
+
+    /* Semantic */
+    --color-site-bg:        #FAF8F3;
+    --color-site-text:      #0F172A;
+    --color-site-body:      #334155;
+    --color-site-muted:     #64748B;
+    --color-site-border:    #E5E0D5;
+    --color-site-success:   #15803D;
+    --color-site-warning:   #B45309;
+    --color-site-danger:    #B91C1C;
+}
+
+/* ── Internal portal keeps its own CSS (untouched) ─────────────── */

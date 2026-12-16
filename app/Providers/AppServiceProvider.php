@@ -1,0 +1,28 @@
+<?php
+
+namespace App\Providers;
+
+use App\Models\Certificate;
+use App\Observers\CertificateObserver;
+use Illuminate\Support\ServiceProvider;
+
+class AppServiceProvider extends ServiceProvider
+{
+    /**
+     * Register any application services.
+     */
+    public function register(): void
+    {
+        //
+    }
+
+    /**
+     * Bootstrap any application services.
+     */
+    public function boot(): void
+    {
+        // Observer otomatis menghitung poin prestasi setiap kali
+        // sertifikat dibuat (creating) atau diperbarui (updating).
+        Certificate::observe(CertificateObserver::class);
+    }
+}
