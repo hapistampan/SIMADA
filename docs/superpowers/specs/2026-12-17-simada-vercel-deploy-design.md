@@ -303,9 +303,19 @@ Tiga pertanyaan §10 dijawab pemilik **sebelum** tahap 4 dijalankan.
 3. `resources/views/kepala_sekolah/grades.blade.php` — inline style per sel diganti kelas
    CSS (`.gsc` / `.gsclow` / `.gsna`). Alasan sama: 5,86 MB → **1,40 MB**.
 
-**Catatan performa:** halaman berat membaca puluhan ribu baris lewat TiDB (Tokyo) dari
-fungsi Vercel (Singapura). Request pertama/cold bisa sangat lambat, request berikutnya
-~3-20 detik. Belum ada optimasi query (di luar lingkup spec).
+**Catatan performa:** halaman berat dulu lambat karena `SubjectScore::finalScoresByStudent()`
+menarik **60.508 baris** dan meng-hydrate-nya jadi 60.000 model Eloquent — 46 detik
+(24 detik hanya untuk hydrate), padahal query SQL-nya sendiri 2,1 detik. Kini pemilihan
+satu baris per (siswa, mapel) dilakukan di SQL lewat window function
+(`ROW_NUMBER() OVER (PARTITION BY user_id, subject_id ORDER BY (tipe_nilai='nilai_akhir') DESC, id DESC)`),
+sehingga baris turun ke 11.013 dan tidak ada hydrate model.
+
+Hasil: fungsi **46,3s → 1,77s (26x)** dengan hasil **identik 100%** (diverifikasi
+membandingkan seluruh 361 siswa terhadap algoritma lama). Halaman `/kepala-sekolah/grades`
+lokal **58,8s → 12,5s**; di production TTFB **6,3s** (baseline halaman sederhana 5,3s).
+
+Sisa waktu request production (~5s) adalah boot fungsi + TLS ke TiDB + tulis sesi —
+bukan query berat lagi. Belum ada caching (di luar lingkup spec).
 
 ---
 

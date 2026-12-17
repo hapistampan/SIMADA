@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class SubjectScore extends Model
 {
@@ -54,18 +55,32 @@ class SubjectScore extends Model
 
     /**
      * Ambil peta nilai akhir [user_id => [subject_id => score]] untuk banyak siswa.
+     *
+     * Pemilihan satu baris representatif per (siswa, mapel) dilakukan di SQL
+     * (prioritas tipe_nilai = 'nilai_akhir', lalu id terbesar) supaya tidak ada
+     * 60 ribu baris yang di-hydrate menjadi model Eloquent.
      */
     public static function finalScoresByStudent(iterable $userIds): Collection
     {
-        $rows = static::whereIn('user_id', $userIds)
-            ->orderBy('id')
-            ->get(['id', 'user_id', 'subject_id', 'tipe_nilai', 'score']);
+        $ids = collect($userIds)->map(fn ($id) => (int) $id)->values()->all();
 
-        return $rows->groupBy('user_id')->map(function (Collection $group) {
-            return static::collapseRowsByKey($group, 'subject_id')
-                ->map(fn ($row) => $row->score)
-                ->toArray();
-        });
+        $rows = DB::table((new static)->getTable())
+            ->fromSub(function ($query) use ($ids) {
+                $query->from((new static)->getTable())
+                    ->selectRaw('user_id, subject_id, score, tipe_nilai, id')
+                    ->whereIn('user_id', $ids)
+                    ->selectRaw(
+                        'ROW_NUMBER() OVER (PARTITION BY user_id, subject_id ORDER BY (tipe_nilai = ?) DESC, id DESC) AS rn',
+                        ['nilai_akhir']
+                    );
+            }, 'ranked')
+            ->where('rn', 1)
+            ->orderBy('user_id')
+            ->get();
+
+        return $rows->groupBy('user_id')->map(fn (Collection $group) => $group->mapWithKeys(
+            fn ($row) => [(int) $row->subject_id => $row->score]
+        ));
     }
 
     /**
