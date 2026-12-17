@@ -574,7 +574,7 @@
                         </td>
                         <td>
                             <div style="display: flex; justify-content: center; gap: 0.5rem;">
-                                <button onclick="document.getElementById('edit-modal-{{ $teacher->id }}').classList.remove('hidden')" class="btn" style="padding: 0.35rem 0.5rem; color: var(--royal-gold-hover); background: var(--gold-subtle); border: 1px solid var(--gold-border);" title="Edit">
+                                <button onclick="openEditModal({{ $teacher->id }})" class="btn" style="padding: 0.35rem 0.5rem; color: var(--royal-gold-hover); background: var(--gold-subtle); border: 1px solid var(--gold-border);" title="Edit">
                                     <i class='bx bx-edit'></i>
                                 </button>
                                 <form action="{{ route('admin.users.destroy', $teacher->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus guru ini?');" style="margin: 0;">
@@ -772,7 +772,7 @@
                                         <i class='bx bx-id-card'></i>
                                     </a>
                                     @endif
-                                    <button onclick="document.getElementById('edit-modal-{{ $student->id }}').classList.remove('hidden')" class="btn" style="padding: 0.35rem 0.5rem; color: var(--royal-gold-hover); background: var(--gold-subtle); border: 1px solid var(--gold-border);" title="Edit">
+                                    <button onclick="openEditModal({{ $student->id }})" class="btn" style="padding: 0.35rem 0.5rem; color: var(--royal-gold-hover); background: var(--gold-subtle); border: 1px solid var(--gold-border);" title="Edit">
                                         <i class='bx bx-edit'></i>
                                     </button>
                                     <form action="{{ route('admin.users.destroy', $student->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus siswa ini?');" style="margin: 0;">
@@ -864,7 +864,7 @@
                         </td>
                         <td>
                             <div style="display: flex; justify-content: center; gap: 0.5rem;">
-                                <button onclick="document.getElementById('edit-modal-{{ $principal->id }}').classList.remove('hidden')" class="btn" style="padding: 0.35rem 0.5rem; color: var(--royal-gold-hover); background: var(--gold-subtle); border: 1px solid var(--gold-border);" title="Edit">
+                                <button onclick="openEditModal({{ $principal->id }})" class="btn" style="padding: 0.35rem 0.5rem; color: var(--royal-gold-hover); background: var(--gold-subtle); border: 1px solid var(--gold-border);" title="Edit">
                                     <i class='bx bx-edit'></i>
                                 </button>
                                 <form action="{{ route('admin.users.destroy', $principal->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus kepala sekolah ini?');" style="margin: 0;">
@@ -996,110 +996,131 @@
     </div>
 </div>
 
-<!-- Edit Modals -->
-@foreach($users as $user)
-<div id="edit-modal-{{ $user->id }}" class="hidden modal-overlay">
+<!-- Edit Modal: satu modal untuk semua pengguna, data diisi dari EDIT_USER_DATA -->
+<div id="edit-modal" class="hidden modal-overlay">
     <div class="card" style="width: 100%; max-width: 450px; max-height: 90vh; overflow-y: auto; margin: 1rem; border-radius: 1rem; box-shadow: var(--shadow-lg);">
         <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 0.75rem; margin-bottom: 1.25rem;">
             <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--text-main);">Edit Pengguna</h3>
-            <button type="button" onclick="document.getElementById('edit-modal-{{ $user->id }}').classList.add('hidden')" style="background: transparent; border: none; font-size: 1.25rem; color: var(--text-muted); cursor: pointer; display: flex; align-items: center;">
+            <button type="button" onclick="document.getElementById('edit-modal').classList.add('hidden')" style="background: transparent; border: none; font-size: 1.25rem; color: var(--text-muted); cursor: pointer; display: flex; align-items: center;">
                 <i class='bx bx-x'></i>
             </button>
         </div>
-        <form action="{{ route('admin.users.update', $user->id) }}" method="POST">
+        <form id="edit-user-form" action="#" method="POST">
             @csrf
             @method('PUT')
             <div class="form-group">
                 <label class="form-label">Nama Lengkap</label>
-                <input type="text" name="name" class="form-input" value="{{ $user->name }}" required>
-            </div>
-            
-            <div class="form-group">
-                <label class="form-label">Username (Email / NIP / NISN)</label>
-                <input type="text" name="email" class="form-input" value="{{ $user->email }}" required>
-            </div>
-            
-            <div class="form-group">
-                <label class="form-label">Role</label>
-                <select name="role" class="form-input" required onchange="handleEditRoleChange(this.value, '{{ $user->id }}')">
-                    <option value="siswa" {{ $user->role == 'siswa' ? 'selected' : '' }}>Siswa</option>
-                    <option value="guru" {{ $user->role == 'guru' ? 'selected' : '' }}>Guru</option>
-                    <option value="admin" {{ $user->role == 'admin' ? 'selected' : '' }}>Admin</option>
-                    <option value="kepala_sekolah" {{ $user->role == 'kepala_sekolah' ? 'selected' : '' }}>Kepala Sekolah</option>
-                </select>
-            </div>
-            
-            <!-- Dynamic Fields -->
-            <div class="form-group" id="id-siswa-group-edit-{{ $user->id }}" style="display: {{ $user->role === 'siswa' ? 'block' : 'none' }};">
-                <label class="form-label">ID Siswa (NIS/NISN)</label>
-                <input type="text" name="id_siswa" class="form-input" value="{{ $user->id_siswa }}" autocomplete="off">
-            </div>
-            
-            <div class="form-group" id="id-guru-group-edit-{{ $user->id }}" style="display: {{ $user->role === 'guru' ? 'block' : 'none' }};">
-                <label class="form-label">ID Guru (NIP)</label>
-                <input type="text" name="id_guru" class="form-input" value="{{ $user->id_guru }}" autocomplete="off">
-            </div>
-            
-            <div class="form-group" id="id-admin-group-edit-{{ $user->id }}" style="display: {{ $user->role === 'admin' ? 'block' : 'none' }};">
-                <label class="form-label">ID Admin</label>
-                <input type="text" name="id_admin" class="form-input" value="{{ $user->id_admin }}" autocomplete="off">
+                <input type="text" name="name" class="form-input" required>
             </div>
 
-            <!-- New Field: Jenis Guru -->
-            <div class="form-group" id="jenis-guru-group-edit-{{ $user->id }}" style="display: {{ $user->role === 'guru' ? 'block' : 'none' }};">
-                <label class="form-label">Jenis Guru</label>
-                <select name="jenis_guru" class="form-input">
-                    <option value="akademis" {{ ($user->jenis_guru ?? 'akademis') === 'akademis' ? 'selected' : '' }}>Akademis (Mengajar Mata Pelajaran Umum)</option>
-                    <option value="non_akademis" {{ ($user->jenis_guru ?? '') === 'non_akademis' ? 'selected' : '' }}>Non-Akademis (Praktik/Seni/Olahraga/Ekskul)</option>
+            <div class="form-group">
+                <label class="form-label">Username (Email / NIP / NISN)</label>
+                <input type="text" name="email" class="form-input" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Role</label>
+                <select name="role" id="edit-role" class="form-input" required onchange="handleEditRoleChange(this.value)">
+                    <option value="siswa">Siswa</option>
+                    <option value="guru">Guru</option>
+                    <option value="admin">Admin</option>
+                    <option value="kepala_sekolah">Kepala Sekolah</option>
                 </select>
             </div>
-            
-            <div class="form-group" id="kelas-group-edit-{{ $user->id }}" style="display: {{ $user->role === 'siswa' ? 'block' : 'none' }};">
+
+            <!-- Dynamic Fields -->
+            <div class="form-group" id="id-siswa-group-edit" style="display: none;">
+                <label class="form-label">ID Siswa (NIS/NISN)</label>
+                <input type="text" name="id_siswa" class="form-input" autocomplete="off">
+            </div>
+
+            <div class="form-group" id="id-guru-group-edit" style="display: none;">
+                <label class="form-label">ID Guru (NIP)</label>
+                <input type="text" name="id_guru" class="form-input" autocomplete="off">
+            </div>
+
+            <div class="form-group" id="id-admin-group-edit" style="display: none;">
+                <label class="form-label">ID Admin</label>
+                <input type="text" name="id_admin" class="form-input" autocomplete="off">
+            </div>
+
+            <div class="form-group" id="jenis-guru-group-edit" style="display: none;">
+                <label class="form-label">Jenis Guru</label>
+                <select name="jenis_guru" id="edit-jenis-guru" class="form-input">
+                    <option value="akademis">Akademis (Mengajar Mata Pelajaran Umum)</option>
+                    <option value="non_akademis">Non-Akademis (Praktik/Seni/Olahraga/Ekskul)</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="kelas-group-edit" style="display: none;">
                 <label class="form-label">Kelas (Khusus Siswa)</label>
-                <select name="kelas_id" class="form-input">
+                <select name="kelas_id" id="edit-kelas" class="form-input">
                     <option value="">-- Pilih Kelas --</option>
                     @foreach($kelas as $kls)
-                        <option value="{{ $kls->id }}" {{ $user->kelas_id == $kls->id ? 'selected' : '' }}>{{ $kls->nama_kelas }} ({{ $kls->jurusan->kode_jurusan ?? '' }})</option>
+                        <option value="{{ $kls->id }}">{{ $kls->nama_kelas }} ({{ $kls->jurusan->kode_jurusan ?? '' }})</option>
                     @endforeach
                 </select>
             </div>
-            
-            <div class="form-group" id="jurusan-group-edit-{{ $user->id }}" style="display: {{ $user->role === 'guru' ? 'block' : 'none' }};">
+
+            <div class="form-group" id="jurusan-group-edit" style="display: none;">
                 <label class="form-label">Spesialisasi Jurusan (Khusus Guru)</label>
-                <select name="jurusan_id" class="form-input">
+                <select name="jurusan_id" id="edit-jurusan" class="form-input">
                     <option value="">-- Guru Umum (Tidak ada spesialisasi) --</option>
                     @foreach($jurusans as $jur)
-                        <option value="{{ $jur->id }}" {{ $user->jurusan_id == $jur->id ? 'selected' : '' }}>{{ $jur->nama_jurusan }}</option>
+                        <option value="{{ $jur->id }}">{{ $jur->nama_jurusan }}</option>
                     @endforeach
                 </select>
             </div>
-            
-            <div class="form-group" id="subject-group-edit-{{ $user->id }}" style="display: {{ $user->role === 'guru' ? 'block' : 'none' }};">
+
+            <div class="form-group" id="subject-group-edit" style="display: none;">
                 <label class="form-label">Mata Pelajaran (Khusus Guru)</label>
-                <select name="subject_id" class="form-input">
+                <select name="subject_id" id="edit-subject" class="form-input">
                     <option value="">-- Pilih Mata Pelajaran --</option>
                     @foreach($subjects as $sub)
-                        <option value="{{ $sub->id }}" {{ $user->subject_id == $sub->id ? 'selected' : '' }}>{{ $sub->nama_mapel }}</option>
+                        <option value="{{ $sub->id }}">{{ $sub->nama_mapel }}</option>
                     @endforeach
                 </select>
             </div>
-            
+
             <div class="form-group">
                 <label class="form-label">Password (Opsional)</label>
                 <div style="position: relative;">
-                    <input type="password" name="password" id="edit-password-{{ $user->id }}" class="form-input" minlength="6" placeholder="Kosongkan jika tidak ingin mengubah" style="padding-right: 40px;">
-                    <i class='bx bx-hide toggle-password' data-target="edit-password-{{ $user->id }}" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); cursor: pointer; color: var(--text-muted); font-size: 1.25rem;"></i>
+                    <input type="password" name="password" id="edit-password" class="form-input" minlength="6" placeholder="Kosongkan jika tidak ingin mengubah" style="padding-right: 40px;">
+                    <i class='bx bx-hide toggle-password' data-target="edit-password" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); cursor: pointer; color: var(--text-muted); font-size: 1.25rem;"></i>
                 </div>
             </div>
-            
+
             <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.75rem; border-top: 1px solid var(--border); padding-top: 1rem;">
-                <button type="button" class="btn" onclick="document.getElementById('edit-modal-{{ $user->id }}').classList.add('hidden')" style="background: var(--background); border: 1px solid var(--border); color: var(--text-main);">Batal</button>
+                <button type="button" class="btn" onclick="document.getElementById('edit-modal').classList.add('hidden')" style="background: var(--background); border: 1px solid var(--border); color: var(--text-main);">Batal</button>
                 <button type="submit" class="btn btn-primary">Update Pengguna</button>
             </div>
         </form>
     </div>
 </div>
-@endforeach
+
+<script>
+    const EDIT_USER_DATA = {!! json_encode($users->mapWithKeys(fn ($u) => [$u->id => ['name' => $u->name, 'email' => $u->email, 'role' => $u->role, 'id_siswa' => $u->id_siswa, 'id_guru' => $u->id_guru, 'id_admin' => $u->id_admin, 'jenis_guru' => $u->jenis_guru, 'kelas_id' => $u->kelas_id, 'jurusan_id' => $u->jurusan_id, 'subject_id' => $u->subject_id]]), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) !!};
+    const EDIT_USER_URL = '{{ route('admin.users.update', '__ID__') }}';
+
+    function openEditModal(userId) {
+        const d = EDIT_USER_DATA[userId];
+        if (!d) return;
+
+        document.getElementById('edit-user-form').action = EDIT_USER_URL.replace('__ID__', userId);
+        document.querySelector('#edit-user-form [name=name]').value = d.name ?? '';
+        document.querySelector('#edit-user-form [name=email]').value = d.email ?? '';
+        document.getElementById('edit-role').value = d.role ?? '';
+        document.querySelector('#edit-user-form [name=id_siswa]').value = d.id_siswa ?? '';
+        document.querySelector('#edit-user-form [name=id_guru]').value = d.id_guru ?? '';
+        document.querySelector('#edit-user-form [name=id_admin]').value = d.id_admin ?? '';
+        document.getElementById('edit-jenis-guru').value = d.jenis_guru ?? 'akademis';
+        document.getElementById('edit-kelas').value = d.kelas_id ?? '';
+        document.getElementById('edit-jurusan').value = d.jurusan_id ?? '';
+        document.getElementById('edit-subject').value = d.subject_id ?? '';
+        handleEditRoleChange(d.role ?? '');
+        document.getElementById('edit-modal').classList.remove('hidden');
+    }
+</script>
 
 <script>
     // Global Filter state for Siswa
@@ -1293,14 +1314,15 @@
     }
 
     // 8. Handle Edit User Role Change Form fields toggle
-    function handleEditRoleChange(role, userId) {
-        document.getElementById('kelas-group-edit-' + userId).style.display = role === 'siswa' ? 'block' : 'none';
-        document.getElementById('jurusan-group-edit-' + userId).style.display = role === 'guru' ? 'block' : 'none';
-        document.getElementById('subject-group-edit-' + userId).style.display = role === 'guru' ? 'block' : 'none';
-        document.getElementById('id-siswa-group-edit-' + userId).style.display = role === 'siswa' ? 'block' : 'none';
-        document.getElementById('id-guru-group-edit-' + userId).style.display = role === 'guru' ? 'block' : 'none';
-        document.getElementById('id-admin-group-edit-' + userId).style.display = role === 'admin' ? 'block' : 'none';
-        document.getElementById('jenis-guru-group-edit-' + userId).style.display = role === 'guru' ? 'block' : 'none';
+    function handleEditRoleChange(role, userId = '') {
+        const s = userId ? '-' + userId : '';
+        document.getElementById('kelas-group-edit' + s).style.display = role === 'siswa' ? 'block' : 'none';
+        document.getElementById('jurusan-group-edit' + s).style.display = role === 'guru' ? 'block' : 'none';
+        document.getElementById('subject-group-edit' + s).style.display = role === 'guru' ? 'block' : 'none';
+        document.getElementById('id-siswa-group-edit' + s).style.display = role === 'siswa' ? 'block' : 'none';
+        document.getElementById('id-guru-group-edit' + s).style.display = role === 'guru' ? 'block' : 'none';
+        document.getElementById('id-admin-group-edit' + s).style.display = role === 'admin' ? 'block' : 'none';
+        document.getElementById('jenis-guru-group-edit' + s).style.display = role === 'guru' ? 'block' : 'none';
     }
 
     // Initialize toggle password behavior

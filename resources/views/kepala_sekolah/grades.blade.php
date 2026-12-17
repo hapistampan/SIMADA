@@ -91,6 +91,12 @@
         border-radius: 0.375rem;
         font-size: 0.85rem;
     }
+
+    /* Ringkas tabel rekap nilai: kelas dipakai alih-alih inline style supaya ukuran halaman turun drastis */
+    .gsc, .gsclow, .gsna { text-align: center; }
+    .gsc { font-weight: 600; color: var(--text-main); }
+    .gsclow { font-weight: 600; color: var(--danger); }
+    .gsna { color: var(--text-muted); font-style: italic; }
 </style>
 
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
@@ -154,8 +160,10 @@
                 </tr>
             </thead>
             <tbody>
+                @php $scoreClass = fn ($s) => $s === null ? 'gsna' : ($s >= 75 ? 'gsc' : 'gsclow'); @endphp
                 @forelse($recap as $index => $row)
                 <tr>
+                    @php $scores = $row->scores; @endphp
                     <td style="text-align: center; font-weight: 600; color: var(--text-muted);">{{ $index + 1 }}</td>
                     <td>
                         <a href="{{ route('rapor.siswa', $row->student->id) }}" style="font-weight: 600; color: var(--primary); text-decoration: none;" title="Lihat Rapor Lengkap Siswa">
@@ -167,19 +175,7 @@
                     </td>
                     <td>{{ $row->student->kelas ? $row->student->kelas->nama_kelas : '-' }}</td>
                     
-                    @foreach($subjects as $subject)
-                        <td style="text-align: center;">
-                            @php
-                                $score = $row->scores[$subject->id];
-                            @endphp
-                            @if($score !== null)
-                                <span style="font-weight: 600; color: {{ $score >= 75 ? 'var(--text-main)' : 'var(--danger)' }};">
-                                    {{ $score }}
-                                </span>
-                            @else
-                                <span style="color: var(--text-muted); font-style: italic;">-</span>
-                            @endif
-                        </td>
+                    @foreach($subjects as $subject)<td class="{{ $scoreClass($scores[$subject->id]) }}">{{ $scores[$subject->id] ?? '-' }}</td>
                     @endforeach
                     
                     <td style="text-align: center; background-color: rgba(79, 70, 229, 0.02); font-weight: 700;">

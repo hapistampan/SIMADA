@@ -3,6 +3,13 @@
 use Illuminate\Support\Str;
 use Pdo\Mysql;
 
+// PDO butuh path file CA yang absolut. Path relatif (mis. "certs/tidb-ca.pem")
+// di-resolve terhadap root aplikasi karena cwd di Vercel tidak dijamin = root.
+$sslCa = env('MYSQL_ATTR_SSL_CA');
+$sslCaPath = is_string($sslCa) && $sslCa !== '' && !preg_match('/^(?:[A-Za-z]:[\\\\\/]|\/|\\\\)/', $sslCa)
+    ? base_path($sslCa)
+    : $sslCa;
+
 return [
 
     /*
@@ -60,7 +67,7 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                (PHP_VERSION_ID >= 80500 ? Mysql::ATTR_SSL_CA : PDO::MYSQL_ATTR_SSL_CA) => env('MYSQL_ATTR_SSL_CA'),
+                (PHP_VERSION_ID >= 80500 ? Mysql::ATTR_SSL_CA : PDO::MYSQL_ATTR_SSL_CA) => $sslCaPath,
             ]) : [],
         ],
 
@@ -80,7 +87,7 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                (PHP_VERSION_ID >= 80500 ? Mysql::ATTR_SSL_CA : PDO::MYSQL_ATTR_SSL_CA) => env('MYSQL_ATTR_SSL_CA'),
+                (PHP_VERSION_ID >= 80500 ? Mysql::ATTR_SSL_CA : PDO::MYSQL_ATTR_SSL_CA) => $sslCaPath,
             ]) : [],
         ],
 
