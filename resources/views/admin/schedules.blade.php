@@ -42,7 +42,7 @@
                     <td style="padding: 1rem;">{{ $sch->kelas->nama_kelas ?? 'Terhapus' }}</td>
                     <td style="padding: 1rem;">
                         <div style="display: flex; gap: 0.5rem;">
-                            <button onclick="document.getElementById('edit-modal-{{ $sch->id }}').classList.remove('hidden')" class="btn" style="padding: 0.35rem 0.6rem; color: var(--royal-gold-hover); background: var(--gold-subtle); border: 1px solid var(--gold-border);">
+                            <button onclick="openEditModal({{ $sch->id }})" class="btn" style="padding: 0.35rem 0.6rem; color: var(--royal-gold-hover); background: var(--gold-subtle); border: 1px solid var(--gold-border);">
                                 <i class='bx bx-edit'></i>
                             </button>
                             <form action="{{ route('admin.schedules.destroy', $sch->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus jadwal ini?');">
@@ -129,12 +129,11 @@
     </div>
 </div>
 
-<!-- Edit Modals -->
-@foreach($schedules as $sch)
-<div id="edit-modal-{{ $sch->id }}" class="hidden" style="position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 50;">
+<!-- Edit Modal (satu modal dipakai semua jadwal) -->
+<div id="edit-modal" class="hidden" style="position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 50;">
     <div class="card" style="width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto;">
         <h3 style="margin-bottom: 1rem; font-size: 1.125rem;">Edit Jadwal</h3>
-        <form action="{{ route('admin.schedules.update', $sch->id) }}" method="POST">
+        <form id="edit-form" action="" method="POST">
             @csrf
             @method('PUT')
             
@@ -142,7 +141,7 @@
                 <label class="form-label">Guru Pengajar</label>
                 <select name="teacher_id" class="form-input" required>
                     @foreach($teachers as $t)
-                        <option value="{{ $t->id }}" {{ $sch->guru_id == $t->id ? 'selected' : '' }}>{{ $t->name }}</option>
+                        <option value="{{ $t->id }}" >{{ $t->name }}</option>
                     @endforeach
                 </select>
             </div>
@@ -151,7 +150,7 @@
                 <label class="form-label">Mata Pelajaran</label>
                 <select name="subject_id" class="form-input" required>
                     @foreach($subjects as $sub)
-                        <option value="{{ $sub->id }}" {{ $sch->subject_id == $sub->id ? 'selected' : '' }}>{{ $sub->nama_mapel }}</option>
+                        <option value="{{ $sub->id }}" >{{ $sub->nama_mapel }}</option>
                     @endforeach
                 </select>
             </div>
@@ -160,7 +159,7 @@
                 <label class="form-label">Kelas</label>
                 <select name="class_id" class="form-input" required>
                     @foreach($classes as $c)
-                        <option value="{{ $c->id }}" {{ ($sch->kelas_id ?? $sch->class_id) == $c->id ? 'selected' : '' }}>{{ $c->nama_kelas }}</option>
+                        <option value="{{ $c->id }}" >{{ $c->nama_kelas }}</option>
                     @endforeach
                 </select>
             </div>
@@ -169,7 +168,7 @@
                 <label class="form-label">Hari</label>
                 <select name="day" class="form-input" required>
                     @foreach($days as $d)
-                        <option value="{{ $d }}" {{ $sch->hari == $d ? 'selected' : '' }}>{{ $d }}</option>
+                        <option value="{{ $d }}" >{{ $d }}</option>
                     @endforeach
                 </select>
             </div>
@@ -177,22 +176,41 @@
             <div style="display: flex; gap: 1rem;">
                 <div class="form-group" style="flex: 1;">
                     <label class="form-label">Jam Mulai</label>
-                    <input type="time" name="start_time" class="form-input" value="{{ \Carbon\Carbon::parse($sch->start_time)->format('H:i') }}" required>
+                    <input type="time" name="start_time" class="form-input" value="" required>
                 </div>
                 <div class="form-group" style="flex: 1;">
                     <label class="form-label">Jam Selesai</label>
-                    <input type="time" name="end_time" class="form-input" value="{{ \Carbon\Carbon::parse($sch->end_time)->format('H:i') }}" required>
+                    <input type="time" name="end_time" class="form-input" value="" required>
                 </div>
             </div>
 
             <div style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1.5rem;">
-                <button type="button" class="btn" onclick="document.getElementById('edit-modal-{{ $sch->id }}').classList.add('hidden')" style="background: var(--surface); border: 1px solid var(--border);">Batal</button>
+                <button type="button" class="btn" onclick="document.getElementById('edit-modal').classList.add('hidden')" style="background: var(--surface); border: 1px solid var(--border);">Batal</button>
                 <button type="submit" class="btn btn-primary">Update</button>
             </div>
         </form>
     </div>
 </div>
-@endforeach
+
+<script>
+const SCHEDULE_DATA = {!! json_encode($schedules->mapWithKeys(fn ($s) => [$s->id => ['guru_id' => $s->guru_id, 'subject_id' => $s->subject_id, 'class_id' => $s->kelas_id, 'day' => $s->hari, 'start_time' => \Carbon\Carbon::parse($s->start_time)->format('H:i'), 'end_time' => \Carbon\Carbon::parse($s->end_time)->format('H:i')]]), JSON_FORCE_OBJECT) !!};
+
+function openEditModal(id) {
+    const d = SCHEDULE_DATA[id];
+    if (!d) return;
+
+    const f = document.getElementById('edit-form');
+    f.action = '/admin/schedules/' + id;
+    f.teacher_id.value = d.guru_id;
+    f.subject_id.value = d.subject_id;
+    f.class_id.value = d.class_id;
+    f.day.value = d.day;
+    f.start_time.value = d.start_time;
+    f.end_time.value = d.end_time;
+
+    document.getElementById('edit-modal').classList.remove('hidden');
+}
+</script>
 
 @if(session('error'))
 <script>
