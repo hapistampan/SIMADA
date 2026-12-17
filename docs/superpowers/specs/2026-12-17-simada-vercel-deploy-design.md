@@ -289,7 +289,8 @@ Tiga pertanyaan §10 dijawab pemilik **sebelum** tahap 4 dijalankan.
 | 8. Env Vercel | ✅ | 11 variabel × Production + Preview (APP_URL, DB_*, MYSQL_ATTR_SSL_CA, UPLOAD_DISK/FILESYSTEM_DISK) + APP_KEY sebagai Secret di kedua environment |
 | 9. `vercel --prod` | ✅ | Deploy READY, ter-alias ke `https://simada-rho.vercel.app` |
 | 10. Smoke test production | ✅ | `/`, `/login`, `/css/style.css` → 200; login 4 role; 12 halaman ber-DB → 200 (admin/kepala/guru/siswa) |
-| 11. Commit + push | ✅ | `86100a2` |
+| 11. Commit + push | ✅ | `86100a2`, `c6feadd` |
+| 12. Penyimpanan berkas | ✅ | R2 gugur (aktivasi wajib checkout/kartu) → **Backblaze B2 private + redirect presigned**, lihat §13 |
 
 **Perubahan kode saat tahap verifikasi** (semua murni plumbing/ukuran halaman, tanpa ubah fitur):
 
@@ -306,7 +307,36 @@ Tiga pertanyaan §10 dijawab pemilik **sebelum** tahap 4 dijalankan.
 fungsi Vercel (Singapura). Request pertama/cold bisa sangat lambat, request berikutnya
 ~3-20 detik. Belum ada optimasi query (di luar lingkup spec).
 
-**Belum beres:** Cloudflare R2 — aktivasi R2 menuntut **metode pembayaran** di akun
-Cloudflare (free tier, tidak dikenakan biaya), sehingga `AWS_*` belum bisa diisi.
-Sampai itu ada, `Storage::put()` return `false` diam-diam (tanpa 500) dan link gambar
-bukti menunjuk path relatif yang belum valid.
+---
+
+## 13. Penyimpanan berkas: Cloudflare R2 → Backblaze B2
+
+R2 **tidak dapat dipakai**: aktivasi R2 wajib lewat checkout (kartu atau PayPal) dan
+pemilik tidak punya keduanya. Opsi publik gratis lain juga gugur — bucket publik B2
+menuntut riwayat pembayaran atau biaya satu kali $1,00.
+
+Solusi yang dipakai: **B2 private + redirect presigned** (tanpa kartu, tanpa masa
+berlaku link, tanpa ubah tampilan):
+
+- Bucket `simada` (**private**), endpoint `s3.us-east-005.backblazeb2.com`, region `us-east-005`.
+- Application Key `simada` — read/write, dikecualikan hanya ke bucket `simada`, tanpa kedaluwarsa.
+- `AWS_URL=/files` → `Storage::url()` menghasilkan `/files/<path>` (8 pemakaian di view, semua `bukti_gambar`).
+- Route baru `GET /files/{path}` (publik) me-**redirect 302** ke URL presigned B2 (30 menit).
+  Link selalu valid karena ditandatangani ulang tiap kali diminta, dan file diunduh
+  langsung dari B2 — bukan lewat fungsi Vercel.
+- `UPLOAD_DISK` dan `FILESYSTEM_DISK` keduanya `s3` (tulis dan baca).
+
+Env ditambahkan (× Production + Preview): `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`,
+`AWS_DEFAULT_REGION`, `AWS_BUCKET`, `AWS_URL`, `AWS_ENDPOINT`,
+`AWS_USE_PATH_STYLE_ENDPOINT`.
+
+**Verifikasi end-to-end di production (17 Des 2026):**
+
+1. `Storage::put()` dari lokal → `bool(true)` — B2 menerima tulisan.
+2. `GET /files/attendance_proofs/_probe.txt` → 302 → URL presigned → **200**, isi file cocok.
+3. Upload sungguhan lewat form siswa (`POST /siswa/attendance/request`, foto PNG) →
+   baris tersimpan dengan `bukti_gambar = attendance_proofs/….png`; halaman
+   `GET /siswa/attendance` menampilkan `href="/files/attendance_proofs/….png"`;
+   link itu → 302 → **200 `image/png`**.
+4. Data tes dikembalikan persis ke kondisi seed (39.710 absensi; baris 39524 kembali
+   `sakit` tanpa bukti) dan file tes dihapus dari B2.

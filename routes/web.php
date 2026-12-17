@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AdminController;
@@ -190,5 +191,18 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/rapor/siswa/{user}/excel', [SiswaReportController::class, 'exportStudentExcel'])->name('rapor.siswa.excel');
     Route::get('/laporan/nilai/excel', [SiswaReportController::class, 'exportClassGradesExcel'])->name('laporan.nilai.excel');
 });
+
+// ── File (bukti absensi/sertifikat) ─────────────────────────────
+// Bucket B2 private: redirect ke URL presigned supaya link selalu
+// valid tanpa menyimpan kredensial di halaman.
+Route::get('/files/{path}', function (string $path) {
+    $disk = Storage::disk();
+
+    if (method_exists($disk, 'providesTemporaryUrls') && $disk->providesTemporaryUrls()) {
+        return redirect()->away($disk->temporaryUrl($path, now()->addMinutes(30)));
+    }
+
+    return $disk->response($path);
+})->where('path', '.*')->name('files.show');
 
 
