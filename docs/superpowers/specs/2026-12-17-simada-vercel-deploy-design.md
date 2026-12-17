@@ -282,15 +282,31 @@ Tiga pertanyaan §10 dijawab pemilik **sebelum** tahap 4 dijalankan.
 | Tahap §9 | Status | Catatan |
 |---|---|---|
 | 1. Verifikasi build lokal | ✅ | `composer install` (dev + no-dev) sukses, `php artisan key:generate`, Laravel 13.5.0 |
-| 2–4. TiDB + CA + `.env` | ⏳ | **Menunggu kredensial TiDB dari pemilik** |
-| 5. Migrate (gerbang R1) | ⏳ | *Pre-check lokal:* 40 migration sukses penuh di MySQL 8.0.30 lokal, termasuk 3 raw DDL ENUM |
-| 6. Seed (gerbang jumlah data) | ✅ lokal | `migrate:fresh --seed` sukses: 1 admin, 1 kepala, 27 guru, 361 siswa, 39.710 absensi, 60.610 nilai, 65 sertifikat — tidak dobel. Password **tetap default** (D6 dibatalkan pemilik) |
-| 7. Verifikasi lokal | ✅ | `php artisan serve`: `/`, `/login`, `/css/style.css` → 200; login 4 role → dashboard masing-masing; 10 halaman ber-DB (absensi, sertifikat, smart, users, grades, prestasi) → 200 |
-| 8. Env Vercel | ⏳ | Setelah kredensial masuk |
-| 9. `vercel --prod` | ⏳ | |
-| 10. Smoke test production | ⏳ | |
-| 11. Commit + push | ⏳ | |
+| 2-4. TiDB + CA + `.env` | ✅ | TiDB Cloud Starter cluster `simada` (AWS Tokyo, MySQL compatible, v8.5.3). CA = ISRG Root X1, disimpan di `certs/tidb-ca.pem`. Koneksi TLS dari lokal terverifikasi, database `simada` dibuat |
+| 5. Migrate (gerbang R1) | ✅ **LULUS** | 40/40 migration sukses di TiDB, termasuk 3 raw DDL ENUM — risiko terbesar R1 tidak terjadi |
+| 6. Seed (gerbang jumlah data) | ✅ | Seed sukses di TiDB: 1 admin, 1 kepala_sekolah, 27 guru, 361 siswa, 39.710 absensi, 60.508 nilai, 65 sertifikat, 44 mapel — sesuai hasil lokal. Password **tetap default** (D6 dibatalkan pemilik) |
+| 7. Verifikasi lokal | ✅ | `/`, `/login`, `/css/style.css` → 200; login 4 role; halaman ber-DB → 200 |
+| 8. Env Vercel | ✅ | 11 variabel × Production + Preview (APP_URL, DB_*, MYSQL_ATTR_SSL_CA, UPLOAD_DISK/FILESYSTEM_DISK) + APP_KEY sebagai Secret di kedua environment |
+| 9. `vercel --prod` | ✅ | Deploy READY, ter-alias ke `https://simada-rho.vercel.app` |
+| 10. Smoke test production | ✅ | `/`, `/login`, `/css/style.css` → 200; login 4 role; 12 halaman ber-DB → 200 (admin/kepala/guru/siswa) |
+| 11. Commit + push | ✅ | `86100a2` |
 
-**Perubahan kode saat tahap verifikasi:** `config/database.php` — path
-`MYSQL_ATTR_SSL_CA` relatif kini di-resolve ke `base_path()` (PDO butuh path absolut;
-cwd Vercel tidak dijamin = root project). Murni plumbing deploy, tanpa ubah fitur.
+**Perubahan kode saat tahap verifikasi** (semua murni plumbing/ukuran halaman, tanpa ubah fitur):
+
+1. `config/database.php` — path `MYSQL_ATTR_SSL_CA` relatif kini di-resolve ke `base_path()`.
+   PDO butuh path absolut dan cwd Vercel tidak dijamin = root project.
+2. `resources/views/admin/users.blade.php` — 389 modal edit per-user diganti **satu modal +
+   data JSON** (`EDIT_USER_DATA` + `openEditModal()`). Alasan: 5,85 MB > limit response
+   Vercel 4,5 MB → 500 "Response payload too large". Kini **1,46 MB**. Perilaku UI identik
+   (verified: form action, NIS/NIP/kelas/mapel terisi benar, toggle group per-role benar).
+3. `resources/views/kepala_sekolah/grades.blade.php` — inline style per sel diganti kelas
+   CSS (`.gsc` / `.gsclow` / `.gsna`). Alasan sama: 5,86 MB → **1,40 MB**.
+
+**Catatan performa:** halaman berat membaca puluhan ribu baris lewat TiDB (Tokyo) dari
+fungsi Vercel (Singapura). Request pertama/cold bisa sangat lambat, request berikutnya
+~3-20 detik. Belum ada optimasi query (di luar lingkup spec).
+
+**Belum beres:** Cloudflare R2 — aktivasi R2 menuntut **metode pembayaran** di akun
+Cloudflare (free tier, tidak dikenakan biaya), sehingga `AWS_*` belum bisa diisi.
+Sampai itu ada, `Storage::put()` return `false` diam-diam (tanpa 500) dan link gambar
+bukti menunjuk path relatif yang belum valid.
